@@ -15,7 +15,6 @@ from typing import List, Dict
 
 from netease_api import NetEaseSession
 from storage import MusicStorage
-from qrlogin import run_cli_qr_login
 
 # === 配置加载 ===
 def load_env(env_path=None):
@@ -99,60 +98,28 @@ def init_directories():
 
 # === 命令行接口 ===
 def cmd_init():
-    """初始化配置：扫码登录或手动输入 Cookie"""
+    """初始化配置：手机验证码登录"""
     print("=== 网易云音乐记忆索引 - 初始化 ===\n")
-    print("请选择登录方式：")
-    print("1. 扫码登录（推荐）")
-    print("2. 手动粘贴 Cookie")
 
-    choice = input("\n请输入选项 [1/2]: ").strip()
+    # 导入手机登录模块
+    from phone_login import interactive_phone_login
 
     # .env 保存到 ../data/.env
     project_root = Path(__file__).parent.parent
     data_dir = project_root / "data"
     data_dir.mkdir(exist_ok=True)
-    env_path = data_dir / ".env"
+    cookie_file = data_dir / "cookie.json"
 
-    if choice == "1":
-        from qrlogin import run_cli_qr_login
-        success = run_cli_qr_login(str(env_path))
-        if not success:
-            logger.error("扫码登录失败")
-            return
-    elif choice == "2":
-        cookie = input("\n请粘贴完整 Cookie: ").strip()
-        if not cookie:
-            logger.error("Cookie 不能为空")
-            return
-        with open(env_path, "w", encoding="utf-8") as f:
-            f.write(f"NETEASE_COOKIE={cookie}\n")
-        logger.info(f"Cookie 已保存到 {env_path}")
-    else:
-        logger.error("无效的选项")
+    # 手机验证码登录
+    success = interactive_phone_login(cookie_file)
+    if not success:
+        logger.error("手机验证码登录失败")
         return
 
-    # 询问输出目录（默认 ./data）
-    default_output = str(data_dir)
-    output = input(f"\n输出目录 [默认: {default_output}]: ").strip() or default_output
+    logger.info(f"✓ 初始化完成！")
+    logger.info(f"  Cookie 已保存到: {cookie_file}")
+    logger.info(f"\n下一步：运行 python src/main.py snapshot 进行首次快照")
 
-    # 询问 Last.fm API Key（可选）
-    lastfm_key = input("\nLast.fm API Key（可选，用于曲风标签，直接回车跳过）: ").strip()
-    if lastfm_key:
-        with open(env_path, "a", encoding="utf-8") as f:
-            f.write(f"\nLASTFM_API_KEY={lastfm_key}\n")
-
-    # 写入 config.yaml 到项目根目录
-    config_path = project_root / "config.yaml"
-    config = load_config()
-    config["output_dir"] = output
-
-    with open(config_path, "w", encoding="utf-8") as f:
-        import yaml
-        yaml.dump(config, f, allow_unicode=True, default_flow_style=False)
-
-    print("\n✓ 初始化完成！")
-    print(f"  输出目录: {output}")
-    print("\n下一步：运行 python netease_snapshot.py --snapshot 进行首次快照")
 
 def cmd_snapshot():
     """执行一次完整快照"""
@@ -427,7 +394,6 @@ def get_session(cookie_file=None) -> NetEaseSession:
             _SESSION = NetEaseSession(NETEASE_COOKIE, NETEASE_CSRF)
         else:
             raise RuntimeError("未配置 NETEASE_COOKIE，请先运行 init")
-        _SESSION = NetEaseSession(NETEASE_COOKIE, NETEASE_CSRF)
     return _SESSION
 
 def get_storage() -> MusicStorage:

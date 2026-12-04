@@ -61,8 +61,11 @@ def _make_request(endpoint: str, data: dict) -> Optional[dict]:
 
         # 解压缩
         if content_encoding == 'br':
-            import brotli
-            response_data = brotli.decompress(response_data)
+            try:
+                import brotli
+                response_data = brotli.decompress(response_data)
+            except ImportError:
+                logger.warning("brotli 库未安装，跳过 Brotli 解压缩")
         elif content_encoding == 'gzip':
             import gzip
             response_data = gzip.decompress(response_data)

@@ -9,7 +9,6 @@ from pathlib import Path
 # 添加 src 到 Python 路径
 sys.path.insert(0, str(Path(__file__).parent))
 
-from qrlogin import run_cli_qr_login
 from phone_login import interactive_phone_login
 from netease_snapshot import (
     snapshot_liked,
@@ -36,27 +35,9 @@ def cmd_init(args):
             print("取消操作")
             return 0
 
-    # 选择登录方式
-    print("\n请选择登录方式：")
-    print("1. 手机验证码登录（推荐，最稳定）")
-    print("2. 二维码扫码登录")
-
-    choice = input("\n请输入选项 (1/2): ").strip()
-
-    success = False
-
-    if choice == '1':
-        # 手机验证码登录
-        success = interactive_phone_login(cookie_file)
-    elif choice == '2':
-        # 二维码登录（保留旧方式，但可能遇到 8821 风控）
-        env_path = Path(args.env or ".env").absolute()
-        success = run_cli_qr_login(str(env_path))
-        if success:
-            cookie_file = env_path
-    else:
-        print("❌ 无效选项")
-        return 1
+    # 手机验证码登录
+    print("\n使用手机验证码登录...")
+    success = interactive_phone_login(cookie_file)
 
     if success:
         print("\n" + "=" * 60)

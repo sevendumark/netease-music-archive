@@ -5,7 +5,7 @@
 ### 第一步：安装依赖
 
 ```bash
-pip install pycryptodome
+python -m pip install -r requirements.txt
 ```
 
 ### 第二步：登录

@@ -1,4 +1,6 @@
-# 网易云音乐存档工具 v2.0
+# 网易云音乐存档工具 v2.0.0
+
+Windows 10/11 x64 用户可在 [v2.0.0 下载页](https://github.com/sevendumark/netease-music-archive/releases/tag/v2.0.0) 选择安装版 MSI 或免安装 ZIP。桌面版支持手机验证码登录、五类快照、运行日志、结果预览，以及白天蓝和黑夜紫两种主题。使用步骤见 [安装指南](INSTALL_GUI.md)。
 
 📦 自动备份网易云音乐收藏、播放历史、推荐和榜单，生成 Markdown 格式的本地存档。
 
@@ -14,14 +16,14 @@
 ### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/你的用户名/netease-music-archive.git
+git clone https://github.com/sevendumark/netease-music-archive.git
 cd netease-music-archive
 ```
 
 ### 2. 安装依赖
 
 ```bash
-pip install pycryptodome
+python -m pip install -r requirements.txt
 ```
 
 ### 3. 初始化（登录）
