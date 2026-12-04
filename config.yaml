@@ -1,0 +1,31 @@
+charts:
+- name: douyin
+  playlist_id: 7768317842
+
+genre_enhancement:
+  enabled: true
+  cache_days: 30
+  max_tags: 6
+
+log_level: INFO
+
+output_dir: ./data
+
+rate_limit:
+  batch_size: 50
+  request_interval: 0.4
+
+snapshot_sources:
+- liked
+- recent_plays
+- daily_recommend
+- private_radar
+- charts
+
+song_details:
+  fetch_lyrics: true
+  fetch_translation: true
+  fetch_cover: false
+
+timezone_offset: 8
+
