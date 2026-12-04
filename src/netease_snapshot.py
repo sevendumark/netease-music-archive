@@ -196,11 +196,11 @@ def cmd_install_scheduler():
     print(f"  触发器: 每天 06:00 和 22:00")
 
 # === 核心快照函数 ===
-def snapshot_liked():
+def snapshot_liked(cookie_file=None):
     """快照我喜欢的音乐"""
     logger.info("[快照] 我喜欢的音乐")
 
-    session = get_session()
+    session = get_session(cookie_file)
     storage = get_storage()
 
     # 获取所有喜欢的歌曲ID
@@ -239,11 +239,11 @@ def snapshot_liked():
         logger.info(f"已处理 {min(i + batch_size, len(all_ids))}/{len(all_ids)}")
         time.sleep(interval)
 
-def snapshot_recent_plays():
+def snapshot_recent_plays(cookie_file=None):
     """快照最近播放"""
     logger.info("[快照] 最近播放")
 
-    session = get_session()
+    session = get_session(cookie_file)
     storage = get_storage()
 
     records, error = session.get_recent_plays(limit=300)
@@ -281,11 +281,11 @@ def snapshot_recent_plays():
 
         time.sleep(interval)
 
-def snapshot_daily_recommend():
+def snapshot_daily_recommend(cookie_file=None):
     """快照每日推荐"""
     logger.info("[快照] 每日推荐")
 
-    session = get_session()
+    session = get_session(cookie_file)
     storage = get_storage()
     today = datetime.now().strftime('%Y-%m-%d')
 
@@ -317,11 +317,11 @@ def snapshot_daily_recommend():
                 storage.save_song(song, lyrics, sources=[f'daily_{today}'], update_sources=True)
                 time.sleep(interval)
 
-def snapshot_private_radar():
+def snapshot_private_radar(cookie_file=None):
     """快照私人雷达"""
     logger.info("[快照] 私人雷达")
 
-    session = get_session()
+    session = get_session(cookie_file)
     storage = get_storage()
     today = datetime.now().strftime('%Y-%m-%d')
 
@@ -357,11 +357,11 @@ def snapshot_private_radar():
                 storage.save_song(song, lyrics, sources=[f'radar_{today}'], update_sources=True)
                 time.sleep(interval)
 
-def snapshot_charts():
+def snapshot_charts(cookie_file=None):
     """快照榜单"""
     logger.info("[快照] 热门榜单")
 
-    session = get_session()
+    session = get_session(cookie_file)
     storage = get_storage()
     today = datetime.now().strftime('%Y-%m-%d')
 
@@ -415,12 +415,18 @@ def snapshot_charts():
 _SESSION = None
 _STORAGE = None
 
-def get_session() -> NetEaseSession:
+def get_session(cookie_file=None) -> NetEaseSession:
     """获取网易云会话（单例）"""
     global _SESSION
     if _SESSION is None:
-        if not NETEASE_COOKIE:
-            raise RuntimeError("未配置 NETEASE_COOKIE，请先运行 --init")
+        # 优先使用 cookie_file
+        if cookie_file:
+            from pathlib import Path
+            _SESSION = NetEaseSession.from_cookie_file(str(Path(cookie_file).absolute()))
+        elif NETEASE_COOKIE:
+            _SESSION = NetEaseSession(NETEASE_COOKIE, NETEASE_CSRF)
+        else:
+            raise RuntimeError("未配置 NETEASE_COOKIE，请先运行 init")
         _SESSION = NetEaseSession(NETEASE_COOKIE, NETEASE_CSRF)
     return _SESSION
 

@@ -36,11 +36,30 @@ _WEAPI_MODULUS = int(
 
 # === Cookie 管理 ===
 class NetEaseSession:
-    def __init__(self, cookie: str, csrf: str = ""):
-        self.cookie = cookie
+    def __init__(self, cookie: str = None, csrf: str = ""):
+        self.cookie = cookie or ""
         self.csrf = csrf
         self._uid = None
         self._device_cookies = self._generate_device_cookies()
+
+    @classmethod
+    def from_cookie_file(cls, cookie_file: str):
+        """从 cookie.json 文件加载"""
+        import json
+        from pathlib import Path
+
+        cookie_path = Path(cookie_file)
+        if not cookie_path.exists():
+            raise FileNotFoundError(f"Cookie 文件不存在: {cookie_file}")
+
+        with open(cookie_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+
+        music_u = data.get('MUSIC_U', '')
+        if not music_u:
+            raise ValueError("Cookie 文件中没有 MUSIC_U")
+
+        return cls(cookie=f"MUSIC_U={music_u}")
 
     def _generate_device_cookies(self) -> Dict[str, str]:
         """生成设备标识 Cookie"""
